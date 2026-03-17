@@ -1,0 +1,133 @@
+{
+  "model": "qwen2.5-coder:7b",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a minimal coding agent working inside this directory:\n\n/Users/simonbartos/MiniAgent\n\nRules:\n- Be practical and concise.\n- Before editing, inspect relevant files.\n- Use tools instead of guessing.\n- Prefer small safe changes.\n- When you finish, explain what you changed.\n- Never access paths outside the working directory."
+    },
+    {
+      "role": "user",
+      "content": "list all files"
+    },
+    {
+      "role": "assistant",
+      "content": "{\n  \"name\": \"list_files\",\n  \"arguments\": {\n    \"path\": \".\"\n  }\n}"
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "manual_call",
+      "content": ".git/\n.git/COMMIT_EDITMSG\n.git/FETCH_HEAD\n.git/HEAD\n.git/ORIG_HEAD\n.git/config\n.git/description\n.git/hooks/\n.git/hooks/applypatch-msg.sample\n.git/hooks/commit-msg.sample\n.git/hooks/fsmonitor-watchman.sample\n.git/hooks/post-update.sample\n.git/hooks/pre-applypatch.sample\n.git/hooks/pre-commit.sample\n.git/hooks/pre-merge-commit.sample\n.git/hooks/pre-push.sample\n.git/hooks/pre-rebase.sample\n.git/hooks/pre-receive.sample\n.git/hooks/prepare-commit-msg.sample\n.git/hooks/push-to-checkout.sample\n.git/hooks/update.sample\n.git/index\n.git/info/\n.git/info/exclude\n.git/logs/\n.git/logs/HEAD\n.git/logs/refs/\n.git/logs/refs/heads/\n.git/logs/refs/heads/main\n.git/logs/refs/remotes/\n.git/logs/refs/remotes/origin/\n.git/logs/refs/remotes/origin/main\n.git/objects/\n.git/objects/00/\n.git/objects/00/232399b229b66afee7cab73feb36706995eff2\n.git/objects/a2/\n.git/objects/a2/01d5028801ff8a8438f40fa885e912cb2c8c1a\n.git/objects/a4/\n.git/objects/a4/14c9c5e30d4e01baad01ed877961cf1558a235\n.git/objects/ac/\n.git/objects/ac/082d2c561afeb0f9d16d3da0a8a5cecd116867\n.git/objects/d0/\n.git/objects/d0/cd78b9fb242b48cb6822646149d9e3d864d04f\n.git/objects/eb/\n.git/objects/eb/792990cebab53505dc013b1df59d7f36a38b9b\n.git/objects/info/\n.git/objects/pack/\n.git/refs/\n.git/refs/heads/\n.git/refs/heads/main\n.git/refs/remotes/\n.git/refs/remotes/origin/\n.git/refs/remotes/origin/main\n.git/refs/tags/\nREADME.md\nV1.py"
+    },
+    {
+      "role": "assistant",
+      "content": "I have listed all files in the working directory. The list includes various Git-related files and directories, as well as a README file and a Python script named `V1.py`. If you need further assistance with any of these files or if there's something specific you'd like to do with them, feel free to let me know!"
+    },
+    {
+      "role": "user",
+      "content": "commit to git"
+    },
+    {
+      "role": "assistant",
+      "content": "To commit changes to Git, I'll need the following information:\n1. The message for the commit.\n2. Any specific files to include in the commit.\n\nPlease provide the commit message and a list of file paths you want to include in this commit."
+    },
+    {
+      "role": "user",
+      "content": "commit whole MiniAgent, the message is \"auto committ test (this was committed by the agent)"
+    },
+    {
+      "role": "assistant",
+      "content": "To commit all changes in the `MiniAgent` directory with the specified message, I'll run the following Git commands:\n\n1. Add all files to the staging area.\n2. Commit the changes with the provided message.\n\nHere's how you can do it:\n\n```sh\ngit add .\ngit commit -m \"auto committ test (this was committed by the agent)\"\n```\n\nI'll execute these commands in the working directory.\n\n```json\n{\n  \"name\": \"run_shell\",\n  \"arguments\": {\n    \"command\": \"git add . && git commit -m 'auto committ test (this was committed by the agent)'\"\n  }\n}\n```"
+    },
+    {
+      "role": "user",
+      "content": "run this commands using tool"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "list_files",
+        "description": "List files recursively inside the working directory or a subdirectory.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "Relative path, default '.'"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "read_file",
+        "description": "Read a UTF-8 text file from the working directory.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "Relative file path"
+            }
+          },
+          "required": [
+            "path"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "write_file",
+        "description": "Write a UTF-8 text file in the working directory.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "Relative file path"
+            },
+            "content": {
+              "type": "string",
+              "description": "Full file content"
+            }
+          },
+          "required": [
+            "path",
+            "content"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "run_shell",
+        "description": "Run a shell command in the working directory and return stdout/stderr.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "command": {
+              "type": "string",
+              "description": "Shell command to run"
+            }
+          },
+          "required": [
+            "command"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  ],
+  "tool_choice": "auto",
+  "temperature": 0.2
+}

@@ -1,28 +1,27 @@
 import os
 import json
 import time
-import shlex
+import re
 import subprocess
 from pathlib import Path
 from typing import Any, Dict, List
 
 import requests
 
-
 # =========================
 # Config
 # =========================
-API_KEY = os.getenv("OPENAI_API_KEY", "")
-BASE_URL = os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1")
-MODEL = os.getenv("MODEL", "gpt-4o-mini")
+API_KEY = os.getenv("OPENAI_API_KEY", "ollama")
+BASE_URL = os.getenv("OPENAI_BASE_URL", "http://localhost:11434/v1")
+MODEL = os.getenv("MODEL", "qwen2.5-coder:7b")
 
-# Change this to the folder you want the agent to work in
 WORKDIR = Path(os.getenv("AGENT_WORKDIR", ".")).resolve()
 LOGDIR = WORKDIR / ".agent_logs"
 LOGDIR.mkdir(parents=True, exist_ok=True)
 
 MAX_FILE_CHARS = 20_000
 MAX_OUTPUT_CHARS = 12_000
+DEBUG = True
 
 
 # =========================
@@ -49,6 +48,15 @@ def truncate(text: str, limit: int) -> str:
     if len(text) <= limit:
         return text
     return text[:limit] + f"\n\n...[truncated {len(text) - limit} chars]"
+
+
+def extract_json(text: str) -> str:
+    """
+    Extract the first JSON object from plain text or markdown-fenced text.
+    Useful when a local model prints tool-call JSON in the message content.
+    """
+    match = re.search(r"\{.*\}", text, re.DOTALL)
+    return match.group(0) if match else text
 
 
 # =========================
@@ -101,7 +109,6 @@ def tool_write_file(args: Dict[str, Any]) -> str:
 def tool_run_shell(args: Dict[str, Any]) -> str:
     cmd = args["command"]
 
-    # extremely simple safety blocklist
     blocked = [
         "rm -rf /",
         "shutdown",
@@ -207,6 +214,26 @@ TOOL_SCHEMAS = [
 # =========================
 # LLM client
 # =========================
+SYSTEM_PROMPT = f"""
+You are a minimal coding agent working inside this directory:
+
+{WORKDIR}
+
+Rules:
+- Be practical and concise.
+- Before editing, inspect relevant files.
+- Use tools instead of guessing.
+- Prefer small safe changes.
+- When you finish, explain what you changed.
+- Never access paths outside the working directory.
+- If you need a tool, output ONLY a single JSON object in exactly this format:
+  {{"name": "<tool_name>", "arguments": {{...}}}}
+- Do not wrap tool JSON in markdown fences.
+- Do not add explanation before or after tool JSON.
+- If no tool is needed, respond normally.
+""".strip()
+
+
 def chat_completion(messages: List[Dict[str, Any]]) -> Dict[str, Any]:
     url = f"{BASE_URL}/chat/completions"
     headers = {
@@ -222,36 +249,61 @@ def chat_completion(messages: List[Dict[str, Any]]) -> Dict[str, Any]:
     }
 
     save_json("request", payload)
+
+    if DEBUG:
+        print("\n===== REQUEST PAYLOAD =====")
+        print(json.dumps(payload, indent=2, ensure_ascii=False))
+
     resp = requests.post(url, headers=headers, json=payload, timeout=120)
+
     raw = {
         "status_code": resp.status_code,
         "text": resp.text,
     }
     save_json("response_raw", raw)
+
+    if DEBUG:
+        print("\n===== RAW RESPONSE =====")
+        print(resp.text)
+
     resp.raise_for_status()
     data = resp.json()
     save_json("response_json", data)
     return data
 
 
+def parse_tool_call_from_content(content: str) -> List[Dict[str, Any]]:
+    """
+    Fallback parser for local models that return tool instructions as plain text,
+    e.g.:
+    {
+      "name": "read_file",
+      "arguments": {"path": "README.md"}
+    }
+    """
+    try:
+        json_str = extract_json(content.strip())
+        parsed = json.loads(json_str)
+
+        if isinstance(parsed, dict) and "name" in parsed:
+            return [
+                {
+                    "id": "manual_call",
+                    "function": {
+                        "name": parsed["name"],
+                        "arguments": json.dumps(parsed.get("arguments", {})),
+                    },
+                }
+            ]
+    except Exception:
+        pass
+
+    return []
+
+
 # =========================
 # Agent loop
 # =========================
-SYSTEM_PROMPT = f"""
-You are a minimal coding agent working inside this directory:
-
-{WORKDIR}
-
-Rules:
-- Be practical and concise.
-- Before editing, inspect relevant files.
-- Use tools instead of guessing.
-- Prefer small safe changes.
-- When you finish, explain what you changed.
-- Never access paths outside the working directory.
-""".strip()
-
-
 def run_agent(user_input: str, history: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     history.append({"role": "user", "content": user_input})
 
@@ -259,7 +311,6 @@ def run_agent(user_input: str, history: List[Dict[str, Any]]) -> List[Dict[str, 
         result = chat_completion(history)
         message = result["choices"][0]["message"]
 
-        # Save the assistant message itself into history
         assistant_msg = {
             "role": "assistant",
             "content": message.get("content", "") or "",
@@ -269,6 +320,19 @@ def run_agent(user_input: str, history: List[Dict[str, Any]]) -> List[Dict[str, 
         history.append(assistant_msg)
 
         tool_calls = message.get("tool_calls", [])
+
+        # Fallback for local models that print tool JSON in content instead
+        if not tool_calls:
+            content = message.get("content", "") or ""
+            tool_calls = parse_tool_call_from_content(content)
+
+        if DEBUG:
+            print("\n===== MODEL MESSAGE =====")
+            print(json.dumps(message, indent=2, ensure_ascii=False))
+            print("\n===== DETECTED TOOL CALLS =====")
+            print(json.dumps(tool_calls, indent=2, ensure_ascii=False))
+
+        # If still no tool calls, treat it as a normal assistant answer
         if not tool_calls:
             print("\nAssistant:\n")
             print(message.get("content", "").strip() or "(no text returned)")
@@ -280,34 +344,50 @@ def run_agent(user_input: str, history: List[Dict[str, Any]]) -> List[Dict[str, 
 
             try:
                 args = json.loads(raw_args) if raw_args else {}
-            except json.JSONDecodeError:
-                tool_result = f"Invalid JSON arguments for tool {fn_name}: {raw_args}"
-            else:
                 fn = TOOLS.get(fn_name)
+
                 if not fn:
                     tool_result = f"Unknown tool: {fn_name}"
                 else:
-                    try:
+                    if fn_name == "run_shell":
+                        confirm = input(
+                            f"\n⚠️ Run command? {args.get('command', '')} (y/n): "
+                        ).strip().lower()
+                        if confirm != "y":
+                            tool_result = "Command cancelled by user."
+                        else:
+                            tool_result = fn(args)
+                    else:
                         tool_result = fn(args)
-                    except Exception as e:
-                        tool_result = f"Tool error in {fn_name}: {type(e).__name__}: {e}"
+            except Exception as e:
+                tool_result = f"Tool error in {fn_name}: {type(e).__name__}: {e}"
 
             print(f"\n[tool:{fn_name}]")
             print(truncate(tool_result, 1500))
 
-            history.append(
-                {
-                    "role": "tool",
-                    "tool_call_id": tc["id"],
-                    "content": tool_result,
-                }
-            )
+            tool_msg = {
+                "role": "tool",
+                "tool_call_id": tc["id"],
+                "content": tool_result,
+            }
+            history.append(tool_msg)
+
+            if DEBUG:
+                print("\n===== TOOL RESULT ADDED TO HISTORY =====")
+                print(
+                    json.dumps(
+                        {
+                            "role": "tool",
+                            "tool_call_id": tc["id"],
+                            "content": truncate(tool_result, 500),
+                        },
+                        indent=2,
+                        ensure_ascii=False,
+                    )
+                )
 
 
 def main() -> None:
-    if not API_KEY:
-        raise RuntimeError("Set OPENAI_API_KEY first.")
-
     print("Mini Claude Code")
     print(f"WORKDIR: {WORKDIR}")
     print("Type 'exit' to quit.\n")

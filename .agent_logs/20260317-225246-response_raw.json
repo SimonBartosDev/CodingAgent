@@ -1,0 +1,4 @@
+{
+  "status_code": 200,
+  "text": "{\"id\":\"chatcmpl-298\",\"object\":\"chat.completion\",\"created\":1773780766,\"model\":\"qwen2.5-coder:7b\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"I have listed all files in the working directory. The list includes various Git-related files and directories, as well as a README file and a Python script named `V1.py`. If you need further assistance with any of these files or if there's something specific you'd like to do with them, feel free to let me know!\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":964,\"completion_tokens\":68,\"total_tokens\":1032}}\n"
+}

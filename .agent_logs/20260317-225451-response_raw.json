@@ -1,0 +1,4 @@
+{
+  "status_code": 200,
+  "text": "{\"id\":\"chatcmpl-119\",\"object\":\"chat.completion\",\"created\":1773780891,\"model\":\"qwen2.5-coder:7b\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Sure, I'll run the provided Git commands using the `run_shell` function.\\n\\n```json\\n{\\n  \\\"name\\\": \\\"run_shell\\\",\\n  \\\"arguments\\\": {\\n    \\\"command\\\": \\\"git add . \\u0026\\u0026 git commit -m 'auto committ test (this was committed by the agent)'\\\"\\n  }\\n}\\n```\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":1276,\"completion_tokens\":66,\"total_tokens\":1342}}\n"
+}

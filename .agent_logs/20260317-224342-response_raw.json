@@ -1,0 +1,4 @@
+{
+  "status_code": 200,
+  "text": "{\"id\":\"chatcmpl-290\",\"object\":\"chat.completion\",\"created\":1773780222,\"model\":\"qwen2.5-coder:7b\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Hello! How can I assist you today?\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":427,\"completion_tokens\":10,\"total_tokens\":437}}\n"
+}
