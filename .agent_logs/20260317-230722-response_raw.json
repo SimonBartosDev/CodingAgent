@@ -1,0 +1,4 @@
+{
+  "status_code": 200,
+  "text": "{\"id\":\"chatcmpl-784\",\"object\":\"chat.completion\",\"created\":1773781642,\"model\":\"qwen2.5-coder:7b\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"No, I don't have any specific context about your project or previous interactions. How can I assist you today?\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":2645,\"completion_tokens\":24,\"total_tokens\":2669}}\n"
+}

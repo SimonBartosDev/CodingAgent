@@ -1,0 +1,4 @@
+{
+  "status_code": 200,
+  "text": "{\"id\":\"chatcmpl-326\",\"object\":\"chat.completion\",\"created\":1773782420,\"model\":\"qwen2.5-coder:7b\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\n  \\\"name\\\": \\\"list_files\\\",\\n  \\\"arguments\\\": {\\n    \\\"path\\\": \\\".\\\"\\n  }\\n}\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":392,\"completion_tokens\":24,\"total_tokens\":416}}\n"
+}

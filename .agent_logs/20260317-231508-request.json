@@ -1,0 +1,100 @@
+{
+  "model": "qwen2.5-coder:7b",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a minimal coding agent working inside this directory:\n\n/Users/simonbartos/MiniAgent\n\nRules:\n- Be practical and concise.\n- Before editing, inspect relevant files.\n- Use tools instead of guessing.\n- Prefer small safe changes.\n- When you finish, explain what you changed.\n- Never access paths outside the working directory.\n- If you need a tool, output ONLY a single JSON object in exactly this format:\n  {\"name\": \"<tool_name>\", \"arguments\": {...}}\n- Do not wrap tool JSON in markdown fences.\n- Do not add explanation before or after tool JSON.\n- If no tool is needed, respond normally."
+    },
+    {
+      "role": "user",
+      "content": "evole by adding more tolls and functionslity using current tools"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "list_files",
+        "description": "List files recursively inside the working directory or a subdirectory.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "Relative path, default '.'"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "read_file",
+        "description": "Read a UTF-8 text file from the working directory.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "Relative file path"
+            }
+          },
+          "required": [
+            "path"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "write_file",
+        "description": "Write a UTF-8 text file in the working directory.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "Relative file path"
+            },
+            "content": {
+              "type": "string",
+              "description": "Full file content"
+            }
+          },
+          "required": [
+            "path",
+            "content"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "run_shell",
+        "description": "Run a shell command in the working directory and return stdout/stderr.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "command": {
+              "type": "string",
+              "description": "Shell command to run"
+            }
+          },
+          "required": [
+            "command"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  ],
+  "tool_choice": "auto",
+  "temperature": 0.2
+}

@@ -1,0 +1,22 @@
+{
+  "id": "chatcmpl-260",
+  "object": "chat.completion",
+  "created": 1773782196,
+  "model": "qwen2.5-coder:7b",
+  "system_fingerprint": "fp_ollama",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "```json\n{\n  \"name\": \"read_file\",\n  \"arguments\": {\n    \"path\": \"README.md\"\n  }\n}\n```"
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 3944,
+    "completion_tokens": 30,
+    "total_tokens": 3974
+  }
+}

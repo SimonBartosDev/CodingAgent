@@ -1,0 +1,22 @@
+{
+  "id": "chatcmpl-159",
+  "object": "chat.completion",
+  "created": 1773782110,
+  "model": "qwen2.5-coder:7b",
+  "system_fingerprint": "fp_ollama",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "```json\n{\n  \"name\": \"run_shell\",\n  \"arguments\": {\n    \"command\": \"ls -la\"\n  }\n}\n```"
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 460,
+    "completion_tokens": 31,
+    "total_tokens": 491
+  }
+}

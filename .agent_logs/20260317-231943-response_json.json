@@ -1,0 +1,22 @@
+{
+  "id": "chatcmpl-297",
+  "object": "chat.completion",
+  "created": 1773782383,
+  "model": "qwen2.5-coder:7b",
+  "system_fingerprint": "fp_ollama",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "To determine the file structure of this project, I'll list all files and directories recursively starting from the working directory. Please wait.\n\n{\"name\": \"list_files\", \"arguments\": {\"path\": \".\"}}"
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 474,
+    "completion_tokens": 42,
+    "total_tokens": 516
+  }
+}
