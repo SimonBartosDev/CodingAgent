@@ -1,4 +1,0 @@
-{
-  "status_code": 200,
-  "text": "{\"id\":\"chatcmpl-584\",\"object\":\"chat.completion\",\"created\":1773781763,\"model\":\"qwen2.5-coder:7b\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"To evolve my functionality using the suggested tools, I'll run each tool and incorporate their outputs into my capabilities. Let's start with the code snippets tool.\\n\\n### Step 1: List Available Code Snippets\\n\\n```json\\n{\\\"name\\\": \\\"run_shell\\\", \\\"arguments\\\": {\\\"command\\\": \\\"python -m snippet_generator --list\\\"}}\\n```\\n\\nThis command will list available code snippets for common tasks.\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":3087,\"completion_tokens\":81,\"total_tokens\":3168}}\n"
-}

@@ -1,4 +1,0 @@
-{
-  "status_code": 200,
-  "text": "{\"id\":\"chatcmpl-480\",\"object\":\"chat.completion\",\"created\":1773780671,\"model\":\"qwen2.5-coder:7b\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"This project appears to be a directory for a minimal coding agent. The agent is designed to work within a specific directory and perform tasks such as listing files, reading and writing files, and running shell commands. It seems to be set up for automation or development purposes.\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":409,\"completion_tokens\":54,\"total_tokens\":463}}\n"
-}

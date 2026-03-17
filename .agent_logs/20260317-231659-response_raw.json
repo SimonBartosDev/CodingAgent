@@ -1,4 +1,0 @@
-{
-  "status_code": 200,
-  "text": "{\"id\":\"chatcmpl-235\",\"object\":\"chat.completion\",\"created\":1773782219,\"model\":\"qwen2.5-coder:7b\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"```json\\n{\\n  \\\"name\\\": \\\"run_shell\\\",\\n  \\\"arguments\\\": {\\n    \\\"command\\\": \\\"cat V2.py\\\"\\n  }\\n}\\n```\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":3594,\"completion_tokens\":32,\"total_tokens\":3626}}\n"
-}
